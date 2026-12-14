@@ -1,0 +1,11 @@
+{
+  "name": "hugox",
+  "owner": { "name": "HuGoxDP" },
+  "plugins": [
+    {
+      "name": "code-foundations",
+      "source": "./",
+      "description": "Fork of code-foundations: research → plan → build workflow with gated phases."
+    }
+  ]
+}
