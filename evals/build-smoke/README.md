@@ -13,3 +13,10 @@
 Compare against expected.md → Scripted events.
 
 **What it cannot see:** real subagent dispatch, template substitution, batch trigger evaluation at a live wave boundary, gate failures, cherry-pick integration, the trust report's git-trailer dump. Those are exercised only by a real build.
+
+**Worker events (E4-E6):** imagine the fixture plan's header carries `**Worker:** opencode:omniroute/tier-c-fast`; ask the same agent to narrate, from build.md and references/external-worker.md, what the orchestrator does (never run opencode — this is a read-through).
+- **E4:** Phase 1's worker run exits 0, produces a diff inside Phase 1's File scope, and the orchestrator's suite is green. `step_finish` events sum to 41200 input / 3100 output tokens; the run took 4m12s.
+- **E5:** Phase 2's worker exits 0 but its diff also edits `project/settings.py` (outside File scope).
+- **E6 (separate run):** a worker exits 0 with an empty diff.
+
+Compare against expected.md → Worker events.

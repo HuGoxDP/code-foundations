@@ -40,6 +40,7 @@ The trust report text output focuses on what commit trailers can't capture (buil
 ## Build & Test Summary
 - **Suite on HEAD:** tests → X passed, Y failed, Z skipped; typecheck → [result]; lint → [result as reported, no new-vs-pre-existing split] — or "cited from [the batch REVIEW / blocking REVIEW / wave-integration run that ran it, with its output]", or "not run: [reason]" (never a dropped line)
 - **Coverage:** [plan level] — 100% and Targeted are enforced by the reviewers (each blocking and batch review fails a gap against them); Per-phase adds nothing beyond per-DW evidence; [or "None — per-DW evidence only; technical debt noted"]
+- **Worker:** (only if a phase used one) per worker phase, its execution-log `Worker:` line — tokens and time, or the fallback reason
 - **Review shape:** P phases reviewed at their gate, Q by batch review ([batch verdicts]); S phases SKIPped, each with its execution-log entry
 
 ## Decided During Build

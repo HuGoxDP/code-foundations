@@ -194,3 +194,9 @@ baseline 63901 → now 54949 (-14.0%)
 - validate-structure.mjs: OK — 77 files, 19 skills, 0 problems
 - descriptions byte-identical (check H); rules registry 165 rows; inventory-dropped 400 rows accounting for the pre-cut inventory
 - CHECKER A/B: not re-run after Phase 4 — the skill directories are unchanged since (Phases 5–9 touched agents, commands, references, docs only)
+
+## feature/external-build-worker, Phase 2 (opt-in external BUILD worker)
+- `node evals/validate-structure.mjs`: OK, 83 files, 0 problems (the new `references/external-worker.md` is linked from `commands/build.md`).
+- `evals/dispatch-load.sh`: 7304 words, unchanged (`§ FULL_BUILD` and the agents are untouched).
+- `evals/wordcount.sh` growth, deliberate: `commands/build.md` +87 (Worker table column, worker branch), `references/plan-schema.md` +139 (`## Worker`), `commands/plan.md`, `skills/planning/SKILL.md`, `references/commit-format.md`, `references/trust-report.md` a line each, and the new `references/external-worker.md` (~1100 words; loaded only when a phase names a worker, so a plan without `**Worker:**` pays only the table column). `evals/wc-baseline.tsv` is deliberately not re-snapshotted: it stays the lighten reference. On Windows the script's per-file join prints doubled rows (CRLF in the baseline); the TOTAL line is what to read.
+- `evals/build-smoke`: E4-E6 (worker success, out-of-scope diff fallback, empty-diff fallback) added to README and expected.md; the SETUP table gains a Worker column (`—` for the fixture).

@@ -220,6 +220,7 @@ For each phase task, in DAG order:
 **Edge cases:** [boundaries + error paths this phase must handle -- skill-informed; omit if none]
 **Depends on:** [none | Phase X] | **Unlocks:** [Phase Y]
 **File scope:** [globs this phase may touch, e.g. `src/auth/**, tests/auth/**` -- enables wave parallelism during build; omit if unknowable, and the phase then never runs in parallel]
+**Worker:** [opencode:<provider>/<model> or none -- only if the user asked for an external BUILD worker (plan-schema.md § Worker); omit otherwise]
 **Produces:** [what downstream consumes -- carried from skeleton. If the seam is code, state the contract: signature / type / route / schema -- not prose]
 **Security-sensitive:** [yes -- ONLY if the phase touches auth, crypto, secrets, deserialization, or untrusted input; omit otherwise. Triggers one blocking REVIEW before the commit during build.]
 **Rollback:** [required if the phase performs destructive or irreversible actions (data deletion, prod deploy, migration): the compensating action, or "point of no return -- [mitigation]"; omit otherwise]

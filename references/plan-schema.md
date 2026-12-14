@@ -9,6 +9,7 @@ The one home for what a plan file looks like and how its per-phase fields are as
 - Gate assignment
 - Review cadence
 - Check-ins
+- Worker
 - Dependencies and file scope
 - Skills validation
 
@@ -23,6 +24,7 @@ The one home for what a plan file looks like and how its per-phase fields are as
 **Complexity:** [simple/medium/complex]
 **Review cadence:** 3   <- un-reviewed phases allowed before a batch REVIEW fires; 1-5
 **Check-ins:** checkpoints   <- quiet | checkpoints | per-phase; how often build talks to the user
+**Worker:** opencode:omniroute/tier-c-fast   <- optional; only when the user asks for an external BUILD worker; omit otherwise
 ---
 ## Context
 [Confirmed problem statement]
@@ -126,6 +128,17 @@ How often build talks to the user while it runs. Research and planning are where
 | `per-phase` | The same message after every phase commit, for users who want to steer closely |
 
 Pick `per-phase` only when the user asks to follow along; the value never changes which phases are reviewed or when.
+
+---
+
+## Worker (`**Worker:**` — optional, only when the user asks)
+
+Runs a phase's BUILD through an external worker; REVIEW and the commit stay on Claude. **Never auto-select one; omit the field unless the user asked.**
+
+- Syntax: `opencode:<provider>/<model>[#variant]`. In the header it is the default for every phase; a phase may override it with its own `**Worker:**` line or `none`.
+- Never assign it to a Full-gate or `**Security-sensitive:** yes` phase (write `**Worker:** none` there if a header default exists); build ignores it on them anyway.
+- The phase needs `**File scope:**`: the worker's diff is checked against it. Without scope, build uses Claude.
+- No credentials, keys or URLs in the value; opencode holds its own auth. Build's rules: `references/external-worker.md`.
 
 ---
 

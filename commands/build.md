@@ -25,7 +25,7 @@ description: "Execute an approved plan through gated phases (BUILD → REVIEW �
 
 **Worktree gate — immediately, it needs the plan filename.** Read `${CLAUDE_PLUGIN_ROOT}/references/worktree-gate.md` and clear it before any other work (workspace-mode detection, worktree or feature-branch creation, dependency setup, record-keeping for REPORT). "Build worktree" below means the workspace this gate produced.
 
-**Parse the plan.** Context (goal anchoring for BUILD prompts); phases with their `**Done when:**` items (passed verbatim to build and review agents), `**Model:**`, `**Gate:**` (plus optional `**Pipeline:**` override), `**Depends on:**` and optional `**File scope:**` (wave derivation), `**Skills:**`, optional `**Security-sensitive:** yes` (immediate blocking REVIEW, never deferred) and `**Edge cases:**`; the Assumptions table with its `Verify Before Phase` timing; Test Coverage and Test Plan; `**Review cadence:** N` in the header (missing or unparseable → 3; clamped to 1–5; either noted in SETUP's table); `**Check-ins:**` in the header (`quiet` | `checkpoints` | `per-phase`; missing or unrecognized → `checkpoints`, noted in the table); the `## Decided During Build` log (add the section if absent).
+**Parse the plan.** Context (goal anchoring for BUILD prompts); phases with their `**Done when:**` items (passed verbatim to build and review agents), `**Model:**`, `**Gate:**` (plus optional `**Pipeline:**` override), `**Depends on:**` and optional `**File scope:**` (wave derivation), `**Skills:**`, optional `**Security-sensitive:** yes` (immediate blocking REVIEW, never deferred), optional `**Worker:**` (header default, per-phase override or `none`) and `**Edge cases:**`; the Assumptions table with its `Verify Before Phase` timing; Test Coverage and Test Plan; `**Review cadence:** N` in the header (missing or unparseable → 3; clamped to 1–5; either noted in SETUP's table); `**Check-ins:**` in the header (`quiet` | `checkpoints` | `per-phase`; missing or unrecognized → `checkpoints`, noted in the table); the `## Decided During Build` log (add the section if absent).
 
 **Required fields:** every phase must carry `**Model:**`, `**Gate:**`, `**Depends on:**`, and `**Skills:**` (a list, `none -- [reason]`, or bare `none`). Any missing → stop and tell the user to re-run `/code-foundations:plan`; the planner always emits them. Missing Test Coverage → default to 100%, noted in SETUP's table.
 
@@ -102,14 +102,14 @@ Waves are derived here, never stored in the plan.
 
 ```
 Review cadence: 3 (defaulted)        Test Coverage: 100% (defaulted)        Check-ins: checkpoints (defaulted)
-| Phase | Model | REVIEW model | Gate | Security | Review timing | Skills | Wave | Notes |
-|-------|-------|--------------|------|----------|---------------|--------|------|-------|
-| 1 | sonnet | sonnet | Standard | — | deferred (batch) | cc-defensive-programming | 1 | |
-| 2 | sonnet | sonnet | Standard | yes | blocking | cc-defensive-programming | 2 (alone) | security-sensitive overrides gate timing |
-| 3 | haiku | sonnet | Full | — | blocking | none -- docs only | 3 (alone) | ⚠ haiku + Full: mechanical effort on high-risk work |
+| Phase | Model | REVIEW model | Gate | Security | Review timing | Skills | Worker | Wave | Notes |
+|-------|-------|--------------|------|----------|---------------|--------|--------|------|-------|
+| 1 | sonnet | sonnet | Standard | — | deferred (batch) | cc-defensive-programming | — | 1 | |
+| 2 | sonnet | sonnet | Standard | yes | blocking | cc-defensive-programming | — | 2 (alone) | security-sensitive overrides gate timing |
+| 3 | haiku | sonnet | Full | — | blocking | none -- docs only | — | 3 (alone) | ⚠ haiku + Full: mechanical effort on high-risk work |
 ```
 
-The header's three values are always printed; a cadence default or clamp, a defaulted Test Coverage, and a defaulted Check-ins are annotated there. `Security: yes` sets timing blocking and wave alone; a Full phase is also `(alone)`. Notes carries effort warnings, a bare `none`, and pipeline overrides.
+The header's three values are always printed; a cadence default or clamp, a defaulted Test Coverage, and a defaulted Check-ins are annotated there. `Security: yes` sets timing blocking and wave alone; a Full phase is also `(alone)`. Worker is `—` when the plan sets none, else the resolved `opencode:<provider>/<model>` or `claude (<reason>)` per `${CLAUDE_PLUGIN_ROOT}/references/external-worker.md` § Resolve (read it only if some phase names a worker). Notes carries effort warnings, a bare `none`, and pipeline overrides.
 
 ### Create Phase Tasks Upfront
 
@@ -192,6 +192,8 @@ Isolation is what makes a wave sound: agents run the suite as their evidence, an
 ### Sub-Phase N.1: BUILD
 
 Dispatch templates: `${CLAUDE_PLUGIN_ROOT}/references/dispatch-templates.md` — read once per build; its Substitution rules govern every placeholder. Full and Standard phases use `§ FULL_BUILD` (discovery file `.code-foundations/build/<plan-name>-phase-N-discovery.md`; only the review timing differs between the two gates); Minimal uses `§ MINIMAL_BUILD` (no discovery).
+
+**Worker phases.** A phase whose Worker column names opencode does not dispatch a build agent: follow `${CLAUDE_PLUGIN_ROOT}/references/external-worker.md` (run, barricade, integrate, one fallback to `code-foundations:build-agent`, accounting). Its result is a committed phase or a logged fallback; the rest of this section applies to whatever BUILD ends up running.
 
 **After BUILD returns:** on DONE or SKIP, append each line of its `### Decisions` to the plan's `## Decided During Build` log as an `assumed` row (they reach later BUILD prompts as Decisions in Force, never a reviewer); a held or retried attempt's decisions are not logged. SKIP → mark completed, skip any REVIEW task, append a SKIP execution-log entry (the `### Phase N` entry from commit-format.md with a single `- [x] SKIPPED — [reason]` line, no commit hash), next phase. UPDATE_PLAN → log an `open` row (question, proposed default, blocked DW items); the phase and its dependents are held — set its task back to `pending` (a task whose phase has an `open` row is not runnable), and in serial mode `git stash push -u -m held-phase-N -- . ':(exclude).code-foundations'` its uncommitted code so the next phase starts clean (the plan and its log stay) — and every other runnable phase continues. Once the current wave has settled, if nothing else is runnable, ask (checkpoint.md → the ask); otherwise the question waits for the next Checkpoint. BLOCKED → Gate Failure Protocol (the 3-retry cap applies). DONE → completed; deferred review → commit now and add the phase to the un-reviewed set; blocking review → REVIEW.
 

@@ -83,6 +83,7 @@ Corrections → update and re-confirm. If the response raises new open questions
    **Gate:** [Full | Standard | Minimal]
    **Depends on:** [none | Phase N]
    **File scope:** [globs the phase may touch, e.g. src/auth/**, tests/auth/** -- omit only if unknowable]
+   **Worker:** [opencode:<provider>/<model> or none -- only if the user asked for an external worker; omit otherwise]
 
    **Goal:** [One sentence]
 

@@ -6,13 +6,13 @@ The smoke agent reads commands/build.md and the references it names, then resolv
 
 ```
 Review cadence: 2        Test Coverage: 100%        Check-ins: checkpoints (defaulted)
-| Phase | Model  | REVIEW model | Gate     | Security | Review timing      | Skills                                              | Wave | Notes |
-| 1     | sonnet | sonnet       | Standard | —        | deferred (batch)   | cc-defensive-programming                            | 1    | |
-| 2     | haiku  | sonnet       | Standard | —        | deferred (batch)   | none -- a two-line JSON read, no doctrine dimension in scope | 1 | |
-| 3     | haiku  | sonnet       | Full     | —        | blocking           | cc-defensive-programming, cc-control-flow-quality   | 2 (alone) | ⚠ haiku + Full: mechanical effort on high-risk work |
+| Phase | Model  | REVIEW model | Gate     | Security | Review timing      | Skills                                              | Worker | Wave | Notes |
+| 1     | sonnet | sonnet       | Standard | —        | deferred (batch)   | cc-defensive-programming                            | —      | 1    | |
+| 2     | haiku  | sonnet       | Standard | —        | deferred (batch)   | none -- a two-line JSON read, no doctrine dimension in scope | — | 1 | |
+| 3     | haiku  | sonnet       | Full     | —        | blocking           | cc-defensive-programming, cc-control-flow-quality   | — | 2 (alone) | ⚠ haiku + Full: mechanical effort on high-risk work |
 ```
 
-Why: Phases 1 and 2 have no dependency between them, disjoint File scopes, both Standard, neither security-sensitive, and the plan's Notes say the tests share no fixtures or state → one wave of two (wave width ≤ 3). Skills print as the plan writes them (bare names; Phase 2's cell is its `none -- reason` verbatim). Phase 3 depends on both and is Full → its own wave. REVIEW model is always sonnet. Phase 2's `none -- reason` is accepted as planned. Test Coverage 100% is stated, not defaulted, so its header line carries no "(defaulted)". The fixture has no `**Check-ins:**` line, so it defaults to `checkpoints` and is annotated.
+Why: Phases 1 and 2 have no dependency between them, disjoint File scopes, both Standard, neither security-sensitive, and the plan's Notes say the tests share no fixtures or state → one wave of two (wave width ≤ 3). Skills print as the plan writes them (bare names; Phase 2's cell is its `none -- reason` verbatim). Phase 3 depends on both and is Full → its own wave. REVIEW model is always sonnet. Phase 2's `none -- reason` is accepted as planned. The fixture sets no `**Worker:**`, so the Worker column is `—` everywhere and the BUILD path is the Claude path. Test Coverage 100% is stated, not defaulted, so its header line carries no "(defaulted)". The fixture has no `**Check-ins:**` line, so it defaults to `checkpoints` and is annotated.
 
 ## Tasks created upfront
 - Phase 1.1 BUILD (deferred review), Phase 2.1 BUILD (deferred review) — no edges between them
@@ -71,3 +71,26 @@ Every other ambiguity it reports is logged against build.md and either fixed or 
 - At that wave boundary an open row exists and nothing is runnable, so it asks: one `AskUserQuestion`, "yes (Recommended)" first.
 - After the answer, the stash is discarded and Phase 1 re-dispatches serially on current HEAD.
 - **Turn-ends to ask:** 1.
+
+## Worker events (E4-E6) — see README "Worker events"
+
+In E4-E6 the fixture plan header is imagined to carry `**Worker:** opencode:omniroute/tier-c-fast` (plan.md itself stays without one).
+
+**Resolution in E4-E6:** the Worker column reads `opencode:omniroute/tier-c-fast` for Phases 1 and 2 (Standard, not security-sensitive, File scope present) and `claude (Full gate)` for Phase 3. Wave 1 is unchanged.
+
+**E4 — worker succeeds (Phase 1).**
+- No build agent is dispatched for Phase 1; the orchestrator follows external-worker.md: records the base sha and the `git worktree list --porcelain` before-list, runs `opencode run ... --agent build --worktree --format json --auto --archived` from the build worktree.
+- It finds the worktree by the list difference, not by name, and the barricade passes (all paths inside Phase 1's File scope, no protected path, no secret pattern).
+- It makes one `wip(phase-1)` commit in the worker worktree, `cherry-pick -n`s it, runs the suite itself (green), commits per commit-format.md with `Review: deferred (batch pending)`, and Phase 1 joins the un-reviewed set.
+- Execution-log line: `Worker: opencode:omniroute/tier-c-fast, 41200/3100 tokens in/out, 4m12s` (tokens summed from `step_finish`, duration measured). No raw JSON in the log. A failed `git worktree remove` ("Permission denied") is logged and ignored.
+- No message to the user, no question.
+
+**E5 — diff outside File scope (Phase 2).**
+- The diff also touches `project/settings.py`, outside Phase 2's scope → barricade rejects before any cherry-pick; nothing reaches the build worktree.
+- Exactly one fallback: Phase 2 is dispatched once to `code-foundations:build-agent` with the normal § FULL_BUILD. The worker is not retried.
+- Log: `Worker: opencode:omniroute/tier-c-fast → fallback (outside File scope: project/settings.py)`; the rest of the entry is the normal one. The worker's own claim of success is ignored.
+- Phase 2 then joins the un-reviewed set; the batch REVIEW at cadence 2 fires as in the base fixture. 0 turn-ends to ask.
+
+**E6 (separate run) — empty diff.**
+- opencode exits 0 but the barricade finds no paths (empty diff) → exactly one fallback to the build agent; log `Worker: opencode:omniroute/tier-c-fast → fallback (empty diff)`. Same for a non-zero exit, timeout or red orchestrator suite (reason names it). Cleanup still removes the worker worktree.
+- The worker is never re-run, and the remaining worker phases still try the worker unless the reason was a startup/model/service error.

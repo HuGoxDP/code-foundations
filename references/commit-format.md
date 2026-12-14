@@ -79,6 +79,7 @@ Append to the plan file's `## Execution Log`:
 - [x] Committed
 Commit: [hash]
 Summary: [1 sentence — what this phase delivered and what state it left the codebase in]
+[worker phases only: `Worker: <id>, <in>/<out> tokens in/out, <duration>` or `Worker: <id> → fallback (<reason>)` — external-worker.md]
 ```
 
 **REVIEW line variants:**
