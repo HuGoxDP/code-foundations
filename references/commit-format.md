@@ -14,8 +14,7 @@ git commit -m "[prefix]([scope]): [description]
 
 Phase: N/M \"[phase name]\"
 Plan: .code-foundations/plans/[plan-file].md
-AI-Model: [model used]
-AI-Epistemic-Status: [tested|assumed|provisional]
+Epistemic-Status: [tested|assumed|provisional]
 Gate-Policy: [Full|Standard|Minimal]
 Review: [see the table below]"
 ```
@@ -55,8 +54,7 @@ git commit -m "plan(adjust): [what changed]
 
 [the observation that forced it — which review Note, decision, or report]
 
-Plan: .code-foundations/plans/[plan-file].md
-AI-Model: [orchestrator model]"
+Plan: .code-foundations/plans/[plan-file].md"
 ```
 
 ## Message Rules
@@ -64,8 +62,9 @@ AI-Model: [orchestrator model]"
 - **Subject**: Conventional Commits prefix (`feat`, `fix`, `refactor`, `chore`, etc.) + scope + description
 - **Body**: WHY — goal, key decisions, constraints. Not operational telemetry.
 - **Trailers**: Machine-parseable metadata via git trailer format. The trust report (Phase 5: REPORT) derives gate metadata from these trailers via `git log` — they are the system of record, so fill every one.
-- **AI-Epistemic-Status**: `tested` (verified by tests), `assumed` (believed correct, not proven), `provisional` (expected to change)
-- **AI-Temporal-Validity**: Add only when a decision has a known expiry (e.g., `until-v2-migration`)
+- **Epistemic-Status**: `tested` (verified by tests), `assumed` (believed correct, not proven), `provisional` (expected to change)
+- **Temporal-Validity**: Add only when a decision has a known expiry (e.g., `until-v2-migration`)
+- **No attribution**: the message never names the model or tool that wrote it — no model trailer, no `Co-Authored-By:` for an AI tool, no "generated with" line.
 
 ---
 

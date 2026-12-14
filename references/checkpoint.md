@@ -43,7 +43,7 @@ Fix misfits in the remaining plan yourself when the edit **keeps or adds** to wh
 
 **never remove or weaken a DW item** without the user — the DW list is the contract the reviewers verify, and the user approved it. Never edit a committed phase's plan text (except to add a user decision's DW item, below); its fixes go forward as code (gate-failure-protocol.md). A new phase gets Model and Gate by `${CLAUDE_PLUGIN_ROOT}/references/plan-schema.md`'s assignment rules, and Skills from the phase it was carved out of or `none -- added at checkpoint`.
 
-Each adjustment is **its own commit**, made before the next dispatch: `plan(adjust): [what changed]`, the body stating which observation forced it, trailers `Plan:` and `AI-Model:` (commit-format.md). The diff is the audit trail — models drift when they rewrite checklists in place, so the plan never changes except through these commits. Then re-run SETUP's resolutions for the changed phases (model, gate, wave derivation, tasks) and reprint only the changed table rows. No change, no commit.
+Each adjustment is **its own commit**, made before the next dispatch: `plan(adjust): [what changed]`, the body stating which observation forced it, trailer `Plan:` (commit-format.md). The diff is the audit trail — models drift when they rewrite checklists in place, so the plan never changes except through these commits. Then re-run SETUP's resolutions for the changed phases (model, gate, wave derivation, tasks) and reprint only the changed table rows. No change, no commit.
 
 ---
 

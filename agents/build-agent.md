@@ -205,7 +205,7 @@ Write tests that exercise the implementation:
 - **Cover every DW item** (the floor). DW-item tests reference DW-IDs in their names (e.g., `test_DW_1_1_creates_user`) so coverage is traceable.
 - **Then go past the DW list** (no ceiling). Add tests for the edge cases, error paths, boundaries, and integration seams the implementation surfaced — anything you judge matters, even when no DW item names it. Give these descriptive names.
 - Assert on intended behavior (input → expected output), not on whatever the code currently returns.
-- Run the full suite. Every test must pass. A test you cannot make pass without changing intended behavior is a real defect — fix the implementation, not the test.
+- Run the full suite. Every test must pass, and the run passes only when the runner exits 0: an error it reports outside any test (an unhandled rejection, vitest's `Errors N error`) fails the run even when every test passed — usually a mock returning the wrong shape. A test you cannot make pass without changing intended behavior is a real defect — fix the implementation, not the test.
 
 Passing tests are anchored (see Baseline Discipline): the passing set only grows.
 

@@ -15,7 +15,7 @@ Run these against the commits made during the build (`first-commit..HEAD`):
 git log --format="%(trailers)" first-commit..HEAD
 
 # Find all provisional decisions
-git log --format="%(trailers:key=AI-Epistemic-Status)" first-commit..HEAD
+git log --format="%(trailers:key=Epistemic-Status)" first-commit..HEAD
 
 # Phases still carrying a deferred review trailer
 git log --format="%(trailers:key=Review)" first-commit..HEAD | grep -i deferred

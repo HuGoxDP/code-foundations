@@ -35,7 +35,7 @@ description: "Execute an approved plan through gated phases (BUILD → REVIEW �
 |---|---|
 | `draft`, missing, or unrecognized | **Stop.** The user never confirmed the plan — the planner flips draft → ready on approval. Send them back to `/code-foundations:plan` |
 | `ready` | Proceed |
-| `in-progress` | Resume: derive completed phases from the execution log + commit trailers, re-run SETUP for the remainder, continue from the first incomplete phase; `open` rows in Decided During Build still hold their phases (discard any held wave worktree or stash; they re-dispatch serially) — ask them first if nothing else is runnable |
+| `in-progress` | Resume: derive completed phases from the execution log + commit trailers, re-run SETUP for the remainder, continue from the first incomplete phase; rebuild the un-reviewed set as every committed Standard or Minimal phase with no `Covered by batch review` addendum — a batch whose review file is missing or has no verdict (its reviewer ended with the session) is resumed by message if its agent is still addressable, else re-dispatched; `open` rows in Decided During Build still hold their phases (discard any held wave worktree or stash; they re-dispatch serially) — ask them first if nothing else is runnable |
 | `complete` | Ask: re-execute or archive? (A reply overriding a Decided During Build row → checkpoint.md → User replies.) |
 | `blocked` | Show the blockers as a short list, ask how to proceed |
 
@@ -217,7 +217,7 @@ After a batch REVIEW PASS, before VERIFY, and after every phase commit under `**
 
 ### Commit After Phase
 
-You commit directly, per `${CLAUDE_PLUGIN_ROOT}/references/commit-format.md` (read once per build: recipe, message rules, wave-member cherry-pick variant, execution-log entry). Required trailers: `Phase:`, `Plan:`, `AI-Model:`, `AI-Epistemic-Status:`, `Gate-Policy:`, `Review:`. Then append the phase's execution-log entry; its Summary line feeds later dispatches' `## Progress` block — write it as goal anchoring, not telemetry. Say nothing to the user — the Checkpoint is the only status message.
+You commit directly, per `${CLAUDE_PLUGIN_ROOT}/references/commit-format.md` (read once per build: recipe, message rules, wave-member cherry-pick variant, execution-log entry). Required trailers: `Phase:`, `Plan:`, `Epistemic-Status:`, `Gate-Policy:`, `Review:`; no model or AI attribution anywhere in the message. Then append the phase's execution-log entry; its Summary line feeds later dispatches' `## Progress` block — write it as goal anchoring, not telemetry. Say nothing to the user — the Checkpoint is the only status message.
 
 ### Gate Failure Protocol
 
