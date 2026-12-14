@@ -35,15 +35,15 @@ The field carries no credentials: opencode holds its own auth. Never write a key
 | Timeout / cancel | `timeout` around one process | explicit abort call and polling loop |
 | Fits one phase, one shot | yes | built for long-lived fleets and parallel sessions |
 
-**Choice: A.** One process per phase is the whole need; B adds a credential and a protocol with no benefit here. Cost accepted: opencode's background service can keep the worktree directory busy (see Cleanup). Revisit B only if parallel worker waves become scope.
+**Choice: A.** One process per phase is the whole need; B adds a credential and a protocol with no benefit here. Cost accepted: `--standalone` private server per run (slower startup). Revisit B only if parallel worker waves become scope.
 
 ## Run
 
 1. In the build worktree: `base=$(git rev-parse HEAD)`; `git worktree list --porcelain > <tmp>/before` (temp files live outside the repo and are deleted at Cleanup).
 2. Worker prompt: the phase's `§ FULL_BUILD` text with the Claude-only parts removed — no `## Additional Skills`, no alsp, no task tools, no discovery file, no Plan Context beyond the goal sentence. Keep Phase body, `## Done-When Items`, `## Test Coverage Level`, `## Decisions in Force`, and add: "Edit only files matching <File scope>. Do not touch `.git/`, `.code-foundations/` or the plan. Write tests for every DW item. Run the suite. Do not commit secrets." Write it to a temp file.
 3. Run from the build worktree, wall-clock timed, with a hard timeout (default 20 min):
-   `timeout 1200 opencode run -m <provider>/<model> [--variant <variant>] --agent build --worktree --format json --auto --archived "$(cat <prompt-file>)" > <tmp>/events.jsonl`
-   `--agent build` is required (the user's default agent orchestrates subagents). Never pass credentials or env secrets on the command line.
+   `timeout 1200 opencode run -m <model-id> --standalone --agent build --worktree --format json --auto --archived "$(cat <prompt-file>)" > <tmp>/events.jsonl`
+   `<model-id>` is the validated worker id minus `opencode:`, passed unchanged (`provider/model[#variant]`; opencode has no `--variant` flag). `--standalone` gives a private server, so the worktree is not held by the background service (slower, ~2x). `--agent build` is required (the user's default agent orchestrates subagents). Never pass credentials or env secrets on the command line.
 4. Locate the worker's worktree: `git worktree list --porcelain` again; the entry not in `before` is it. Never use the `--worktree <name>` argument to find it (opencode ignores it). Zero or several new entries → fallback (`worktree not found`).
 5. The worker's final text, claimed status and Decisions are ignored: they are untrusted and are not logged as decisions.
 
@@ -78,7 +78,7 @@ Exactly one rebuild by `code-foundations:build-agent` with the normal `§ FULL_B
 
 ## Accounting and log lines
 
-From `events.jsonl`, extract only: the sum of `step_finish` events' `part.tokens.input`, `part.tokens.output` (and `cost` if present), plus the measured wall-clock duration. Unparseable lines are skipped; if nothing parses, log `tokens n/a`. Raw event JSON, prompts and worker prose never go into the log, the plan or a message.
+From `events.jsonl`, extract only: the sum of `step_finish` events' `part.tokens.input`, `part.tokens.output` (and `cost` if present; it may be 0 or absent, so never assume it is non-zero), plus the measured wall-clock duration. Unparseable lines are skipped; if nothing parses, log `tokens n/a`. Raw event JSON, prompts and worker prose never go into the log, the plan or a message.
 
 In the phase's execution-log entry (commit-format.md), one line:
 - success: `Worker: <id>, <in>/<out> tokens in/out, <duration>`
@@ -86,4 +86,4 @@ In the phase's execution-log entry (commit-format.md), one line:
 
 ## Cleanup
 
-Always, success or fallback: `git worktree remove --force W`, then `git worktree prune`; delete the temp files. Removal can fail (`Permission denied`) while opencode's background service holds the directory — log `worktree cleanup failed: <path>` in the entry and carry on; it is not fatal and not retried in a loop.
+Always, success or fallback: `git worktree remove --force W`, then `git worktree prune`; delete the temp files. With `--standalone` removal normally succeeds. In the rare case it fails (`Permission denied`, something still holds the directory), log `worktree cleanup failed: <path>` in the entry and carry on; it is not fatal and not retried.
