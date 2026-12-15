@@ -17,4 +17,7 @@ out=$(run) && { echo "FAIL: missing anchor not caught"; exit 1; }; grep -q 'No S
 # 3. bad Skill() reference (check C)
 fresh; echo 'Skill(code-foundations:nonexistent-skill)' >> "$T/c/commands/build.md"
 out=$(run) && { echo "FAIL: broken Skill ref not caught"; exit 1; }; grep -q 'nonexistent-skill' <<<"$out"
-echo "OK — clean tree passes; 3 planted defects reported with non-zero exit"
+# 4. dangling backticked repo path (check B)
+fresh; echo 'See `references/no-such-file.md`.' >> "$T/c/commands/build.md"
+out=$(run) && { echo "FAIL: dangling path not caught"; exit 1; }; grep -q "no-such-file.md" <<<"$out"
+echo "OK — clean tree passes; 4 planted defects reported with non-zero exit"

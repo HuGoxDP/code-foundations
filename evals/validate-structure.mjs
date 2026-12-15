@@ -2,7 +2,8 @@
 // validate-structure.mjs — structural validator for the code-foundations plugin markdown.
 // Checks (each reports every violation, exit 1 if any):
 //   A. every non-SKILL.md file bundled in skills/<s>/ is linked from that SKILL.md
-//   B. every Read(${CLAUDE_PLUGIN_ROOT}/...) and Read(${CLAUDE_SKILL_DIR}/...) path resolves
+//   B. every Read(${CLAUDE_PLUGIN_ROOT}/...) and Read(${CLAUDE_SKILL_DIR}/...) path resolves; so does every
+//      markdown link ](${CLAUDE_PLUGIN_ROOT}/...) and every backticked repo path (`references/x.md`, `evals/y.sh`)
 //   C. every Skill(code-foundations:<name>) names a real skill dir
 //   D. every references/*.md is referenced from at least one other file
 //   E. section anchors: `§ NAME` → heading in references/dispatch-templates.md;
@@ -57,6 +58,11 @@ for (const f of mdFiles) {
     if (m[1] === 'SKILL_DIR' && !f.startsWith('skills/')) fail('B', `${f}: CLAUDE_SKILL_DIR used outside a skill`);
     if (!existsSync(join(base, m[2]))) fail('B', `${f}: Read path does not resolve: ${m[0]}`);
   }
+  for (const m of text[f].matchAll(/\]\(\$\{CLAUDE_PLUGIN_ROOT\}\/([^)\s#]+)/g))
+    if (!existsSync(join(ROOT, m[1]))) fail('B', `${f}: link does not resolve: ${m[1]}`);
+  // a backticked path into this repo's own top-level dirs; globs and <placeholders> are skipped
+  for (const m of text[f].matchAll(/`((?:references|skills|commands|agents|evals)\/[^`*<>\s[\]]+\.(?:md|mjs|sh|tsv|json))`/g))
+    if (!existsSync(join(ROOT, m[1]))) fail('B', `${f}: path does not resolve: ${m[1]}`);
   if (!f.startsWith('docs/')) // docs/code-standards.md quotes the unbraced form as a counter-example
     for (const m of text[f].matchAll(/(?<!\$\{)(?<!\{)\$CLAUDE_(PLUGIN_ROOT|SKILL_DIR)\b/g)) fail('B', `${f}: unbraced ${m[0]}`);
 }
