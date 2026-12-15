@@ -24,7 +24,7 @@ The one home for what a plan file looks like and how its per-phase fields are as
 **Complexity:** [simple/medium/complex]
 **Review cadence:** 3   <- un-reviewed phases allowed before a batch REVIEW fires; 1-5
 **Check-ins:** checkpoints   <- quiet | checkpoints | per-phase; how often build talks to the user
-**Worker:** opencode:omniroute/tier-c-fast   <- optional; only when the user asks for an external BUILD worker; omit otherwise
+**Worker:** opencode:omniroute/tier-b-worker   <- optional; header-wide only when the user asks for it (§ Worker); omit otherwise
 ---
 ## Context
 [Confirmed problem statement]
@@ -131,9 +131,14 @@ Pick `per-phase` only when the user asks to follow along; the value never change
 
 ---
 
-## Worker (`**Worker:**` — optional, only when the user asks)
+## Worker (`**Worker:**` — optional)
 
-Runs a phase's BUILD through an external worker; REVIEW and the commit stay on Claude. **Never auto-select one; omit the field unless the user asked.**
+Runs a phase's BUILD through an external worker; REVIEW and the commit stay on Claude. Set it in one of two cases, otherwise omit it:
+
+- **The user asked** for a worker: use their id, per phase or in the header.
+- **A default worker is configured:** `echo "$CODE_FOUNDATIONS_WORKER"` prints an id and `command -v opencode` succeeds. Then write that id as a per-phase `**Worker:**` on each phase that is eligible (rules below) and fully pinned by its Done-when: mechanical edits, tests to a stated spec, docs, config. Keep Claude (omit the field) where the phase needs design judgment across modules or its Done-when leaves the approach open. Never put the default in the header. List the worker phases in the plan summary as a decision made for the user.
+
+Rules for any worker id:
 
 - Syntax: `opencode:<provider>/<model>[#variant]`. In the header it is the default for every phase; a phase may override it with its own `**Worker:**` line or `none`.
 - Never assign it to a Full-gate or `**Security-sensitive:** yes` phase (write `**Worker:** none` there if a header default exists); build ignores it on them anyway.
