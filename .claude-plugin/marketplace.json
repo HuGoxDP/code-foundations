@@ -1,6 +1,11 @@
 {
   "name": "hugox",
-  "owner": { "name": "HuGoxDP" },
+  "owner": {
+    "name": "HuGoxDP"
+  },
+  "metadata": {
+    "description": "Personal marketplace for the HuGox fork of code-foundations (research → plan → build workflow)."
+  },
   "plugins": [
     {
       "name": "code-foundations",
